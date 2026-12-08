@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+    <meta name="theme-color" content="#CC9B62">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title data-i18n="app.loadingTitle">هٌل واژه - بارگذاری</title>
+    <script src="transitions.js"></script>
+    <style>
+        /* =========================================
+           Reset & Base Styles (کاملاً منطبق با main.html)
+           ========================================= */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none !important;
+            outline: none !important;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('assets/fonts/Vazirmatn-Medium.ttf') format('truetype');
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+        }
+        html {
+            background-color: #CC9B62 !important;
+        }
+        body {
+            background: #2c1e16 url('assets/container-bg.webp') center/cover no-repeat;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        /* =========================================
+           Layout & Containers (تضمین عدم پرش ساختاری)
+           ========================================= */
+        .notch-space {
+            width: 100%;
+            height: 40px;
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 551px) {
+            .notch-space {
+                display: none;
+            }
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* کانتینر اصلی با رفتار و ابعاد دقیق منوی اصلی */
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            height: calc(100vh - 40px);
+            padding: 60px 20px 40px 20px;
+        }
+
+        @media (min-width: 551px) {
+            .container {
+                height: 100vh;
+                padding-top: 60px;
+            }
+        }
+
+        /* =========================================
+           Top Section (ثبات ۱۰۰٪ مکان لوگو)
+           ========================================= */
+        .top-section {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* افکت ظهور نرم اختصاصی اسپلش برای لوگو بدون تغییر مکان */
+        .logo {
+            margin-top: -6px;
+            width: 19rem;
+            max-width: 80%;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), 
+                        transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .logo.reveal {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* =========================================
+           Middle Section (محل مستقل انیمیشن مهره‌ها)
+           ========================================= */
+        .middle-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+            margin-bottom: 50px;
+            align-items: center;
+            width: 100%;
+            min-height: 150px;
+        }
+
+        #splash-tiles-container {
+            display: flex;
+            gap: clamp(6px, 2vw, 10px);
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out;
+            width: 100%;
+        }
+
+        /* =========================================
+           Tile Component (هماهنگ با استایل چوبی بازی)
+           ========================================= */
+        .tile {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: clamp(48px, 13vw, 62px);
+            aspect-ratio: 1 / 1;
+            background-image: url('assets/tile-bg.webp');
+            background-size: cover;
+            background-position: center;
+            color: #4a2600;
+            font-weight: 900;
+            position: relative;
+            transform-style: preserve-3d;
+            transform-origin: center center;
+            backface-visibility: hidden;
+            will-change: transform;
+            transform: translateZ(0);
+            transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+            border-radius: 6px;
+        }
+
+        .tile span {
+            font-size: clamp(1.4rem, 4vw, 1.9rem);
+            pointer-events: none;
+            filter: drop-shadow(1px 1px 1px rgba(255, 255, 255, 0.4));
+        }
+
+        /* وضعیت مهره ردیف سبز و تایید شده */
+        .tile.correct {
+            background-image: url('assets/tile-correct-bg.webp') !important;
+            background-size: cover;
+            color: #103306 !important;
+            text-shadow: -1px -1px 2px rgba(0, 0, 0, 0.5), 1px 1px 1px rgba(255, 255, 255, 0.4);
+        }
+
+        /* انیمیشن پالس موفقیت برای حل شدن حروف */
+        .tile.newly-correct {
+            animation: correctPulse 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1) translateZ(0); }
+            50% { transform: scale(1.15) translateZ(0); box-shadow: 0 0 15px rgba(76, 175, 80, 0.6); }
+        }
+/* =========================================
+           Bottom Section (نوار لودینگ فیزیکی چوبی)
+           ========================================= */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .physical-progressbar {
+            width: 160px;
+            height: 36px;
+            background: #1a0f07;
+            border: 2px solid #3e2723;
+            /* گوشه‌های کادر لودینگ را هم کمی مربعی‌تر می‌کنیم تا با مهره همخوانی داشته باشد */
+            border-radius: 8px; 
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9), 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+            transition: opacity 0.4s ease;
+        }
+
+/* =========================================
+           Bottom Section (نوار لودینگ فیزیکی چوبی)
+           ========================================= */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .physical-progressbar {
+            width: 160px;
+            height: 36px;
+            /* پس‌زمینه را شبیه تخته بازی و خانه‌های خالی می‌کنیم */
+            background: url('assets/board-bg.webp') center/cover;
+            background-color: #1a0f07; /* رنگ جایگزین در صورت لود نشدن عکس */
+            border: 2px solid #3e2723;
+            border-radius: 6px; 
+            /* سایه داخلی عمیق برای حس فرو رفتگی خانه خالی */
+            box-shadow: inset 4px 4px 10px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+            transition: opacity 0.4s ease;
+        }
+
+        /* انیمیشنی که حرکت مهره در جدول (خانه به خانه) را شبیه‌سازی می‌کند */
+        /* مسافت کل 128 پیکسل است که به 4 پرش 32 پیکسلی (شبیه‌ساز 5 خانه) تقسیم شده است */
+        @keyframes tileGridSlide {
+            0%, 10% { transform: translateX(0); }
+            20%, 35% { transform: translateX(32px); }
+            45%, 60% { transform: translateX(64px); }
+            70%, 85% { transform: translateX(96px); }
+            95%, 100% { transform: translateX(128px); }
+        }
+/* =========================================
+           Middle Section (محل مستقل انیمیشن مهره‌ها)
+           ========================================= */
+        .middle-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+            margin-bottom: 50px;
+            align-items: center;
+            width: 100%;
+            min-height: 150px;
+        }
+
+        #splash-tiles-container {
+            display: flex;
+            /* فاصله بسیار کم برای شبیه‌سازی خطوط بین خانه‌های جدول */
+            gap: 2px; 
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out;
+            
+            /* --- اضافه شدن استایل‌های جدول بازی --- */
+            background: url('assets/board-bg.webp') center/cover;
+            background-color: #1a0f07; /* رنگ جایگزین در صورت لود نشدن عکس */
+            padding: 4px 6px 2px 6px; /* حاشیه داخلی جدول */
+            border-radius: 8px; /* گردی گوشه‌های کل جدول */
+            /* سایه داخلی برای ایجاد حس فرورفتگی و سایه بیرونی برای جدا شدن از پس‌زمینه */
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 10px 20px rgba(0, 0, 0, 0.5);
+            width: fit-content; /* عرض کانتینر دقیقاً به اندازه مهره‌ها فیت می‌شود */
+            margin: 0 auto;
+            padding-right: 8px;
+            padding-left: 8px;
+        }
+
+        /* =========================================
+           Tile Component (هماهنگ با استایل چوبی بازی)
+           ========================================= */
+        .tile {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: clamp(48px, 13vw, 62px);
+            aspect-ratio: 1 / 1;
+            background-image: url('assets/tile-bg.webp');
+            background-size: cover;
+            background-position: center;
+            color: #4a2600;
+            font-weight: 900;
+            position: relative;
+            transform-style: preserve-3d;
+            transform-origin: center center;
+            backface-visibility: hidden;
+            will-change: transform;
+            transform: translateZ(0);
+            transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+            
+            /* گوشه‌های مهره را کمتر گرد می‌کنیم تا بهتر در جدول فیت شود (مانند بازی اصلی) */
+            border-radius: 2px; 
+        }
+
+
+/* =========================================
+           Bottom Section (نوار لودینگ فیزیکی چوبی)
+           ========================================= */
+/* =========================================
+           Bottom Section (نوار لودینگ فیزیکی چوبی - مدل جدول ۱×۵)
+           ========================================= */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .physical-progressbar {
+            /* حذف width ثابت؛ کانتینر حالا خودش را با عرض مهره‌ها و فاصله‌ها تنظیم می‌کند */
+            background: url('assets/board-bg.webp') center/cover;
+            border-radius: 6px; 
+            padding: 4px;
+            display: flex;
+            gap: 2px; /* فاصله بین خانه‌ها */
+            position: relative;
+            /* سایه بیرونی برای برجسته شدن و عمق گرفتن خود تخته */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            transition: opacity 0.4s ease;
+        }
+
+        /* استایل دقیق خانه‌های خالی (حفره‌ها) بازی */
+        .empty-slot {
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.15); /* تیرگی ملایم برای ایجاد حس عمق */
+            box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.8);
+            border-radius: 2px;
+        }
+
+        .loading-slider-tile {
+            width: 28px;
+            height: 28px;
+            background-image: url('assets/tile-bg.webp');
+            background-size: cover;
+            background-position: center;
+            border-radius: 2px; 
+            position: absolute;
+            left: 4px; /* نقطه شروع دقیقاً مماس با پدینگ کانتینر */
+            top: 2px;
+            /* انیمیشن پله‌ای و دقیق */
+            animation: tileGridSlide 2.5s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        /* محاسبه دقیق پرش‌های فیزیکی:
+         عرض مهره (28px) + فاصله بین خانه‌ها (2px) = هر حرکت دقیقاً 30px
+        */
+        @keyframes tileGridSlide {
+            0%, 10% { transform: translateX(0); }
+            20%, 35% { transform: translateX(30px); }
+            45%, 60% { transform: translateX(60px); }
+            70%, 85% { transform: translateX(90px); }
+            95%, 100% { transform: translateX(120px); }
+        }
+/* =========================================
+           Middle Section (محل مستقل انیمیشن مهره‌ها)
+           ========================================= */
+        .middle-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+            margin-bottom: 50px;
+            align-items: center;
+            width: 100%;
+            min-height: 150px;
+        }
+
+        #splash-tiles-container {
+            display: flex;
+            gap: 2px; /* فاصله بین خانه‌ها مشابه نوار لودینگ */
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out;
+            
+            /* استایل‌های جدول بازی */
+            background: url('assets/board-bg.webp') center/cover;
+            background-color: #1a0f07;
+            padding: 4px; /* یکدست شدن حاشیه با loading-bar */
+            border-radius: 6px;
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 10px 20px rgba(0, 0, 0, 0.5);
+            width: fit-content;
+            margin: 0 auto;
+            position: relative; /* برای محاسبه دقیق offsetLeft در جاوااسکریپت */
+        }
+
+        /* استایل حفره‌های خالی زیر مهره‌ها در اسپلش */
+        .splash-slot {
+            width: clamp(48px, 13vw, 62px); /* دقیقاً هم‌اندازه مهره */
+            aspect-ratio: 1 / 1;
+            background: rgba(0, 0, 0, 0.15); /* تیرگی ملایم برای ایجاد حس عمق */
+            box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.8);
+            border-radius: 2px;
+            /* از flex استفاده می‌کنیم تا مهره در مرکز حفره قرار بگیرد */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* =========================================
+           Tile Component (هماهنگ با استایل چوبی بازی)
+           ========================================= */
+        .tile {
+            /* بقیه کدهای مهره بدون تغییر باقی می‌مانند */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: clamp(48px, 13vw, 62px);
+            aspect-ratio: 1 / 1;
+            background-image: url('assets/tile-bg.webp');
+            background-size: cover;
+            background-position: center;
+            color: #4a2600;
+            font-weight: 900;
+            position: relative;
+            transform-style: preserve-3d;
+            transform-origin: center center;
+            backface-visibility: hidden;
+            will-change: transform;
+            transform: translateZ(0);
+            transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+            border-radius: 2px;
+        }
+
+        /* --- دکمه بازگشت به تمام‌صفحه --- */
+        #restoreFullscreenBtn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+            padding: 10px 15px;
+            font-size: 1rem;
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+        #restoreFullscreenBtn:hover {
+            background-color: rgba(0, 0, 0, 0.9);
+            border-color: #fff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notch-space"></div>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <header class="top-section">
+            <img src="assets/logo.webp" alt="لوگوی بازی هٌل واژه" data-i18n-alt="app.logoAlt" class="logo" id="splash-logo" data-i18n-logo>
+        </header>
+
+<section class="middle-section">
+            <div id="splash-tiles-container">
+                <div class="splash-slot">
+                    <div class="tile" data-index="0"><span>هـ</span></div>
+                </div>
+                <div class="splash-slot">
+                    <div class="tile" data-index="1"><span>ل</span></div>
+                </div>
+                <div class="splash-slot">
+                    <div class="tile" data-index="2"><span>و</span></div>
+                </div>
+                <div class="splash-slot">
+                    <div class="tile" data-index="3"><span>ا</span></div>
+                </div>
+                <div class="splash-slot">
+                    <div class="tile" data-index="4"><span>ژ</span></div>
+                </div>
+                <div class="splash-slot">
+                    <div class="tile" data-index="5"><span>ه</span></div>
+                </div>
+            </div>
+        </section>
+<footer class="bottom-section">
+            <div class="physical-progressbar" id="loading-bar" aria-label="در حال بارگذاری" data-i18n-aria="app.loadingAria">
+                <div class="empty-slot"></div>
+                <div class="empty-slot"></div>
+                <div class="empty-slot"></div>
+                <div class="empty-slot"></div>
+                <div class="empty-slot"></div>
+                
+                <div class="loading-slider-tile"></div>
+            </div>
+        </footer>
+    </div>
+    <button id="restoreFullscreenBtn">⛶&nbsp;تمام‌صفحه</button>
+    <script src="assets/js/crypto-js.min.js"></script>
+    <script src="security.js"></script>
+    <script src="i18n.js"></script>
+    <script src="locales/fa.js"></script>
+    <script src="locales/en.js"></script>
+    <script src="locales/init.js"></script>
+    
+    <script src="index.js"></script>
+    <script src="security-source.js"></script>
+</body>
+
+</html>

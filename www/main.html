@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#CC9B62">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title data-i18n="main.pageTitle">منوی اصلی - پازل کلمات</title>
+    <script>
+        // به محض لود شدن، بررسی میکنیم آیا از صفحه لودینگ آمده‌ایم؟
+        if (sessionStorage.getItem('seamless_splash') === 'true') {
+            document.documentElement.classList.add('bypass-black');
+            sessionStorage.removeItem('seamless_splash'); // پاک کردن نشانه
+        }
+    </script>
+    <script src="transitions.js"></script>
+    <link rel="stylesheet" href="shop.css">
+    <style>
+        html.bypass-black body::after {
+            opacity: 0 !important;
+            transition: none !important;
+        }
+        /* =========================================
+           Reset & Base Styles
+           ========================================= */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none !important;
+            outline: none !important;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('assets/fonts/Vazirmatn-Medium.ttf') format('truetype');
+        }
+
+        /* جلوگیری صد در صد از حالت کشسانی و اسکرول */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+        }
+
+        body {
+            background: #2c1e16 url('assets/container-bg.webp') center/cover no-repeat;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        html {
+            background-color: #CC9B62 !important;
+        }
+        /* =========================================
+           Layout & Containers
+           ========================================= */
+        .notch-space {
+            width: 100%;
+            height: 40px;
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 551px) {
+            .notch-space {
+                display: none;
+            }
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            height: calc(100vh - 40px);
+            padding: 60px 20px 40px 20px;
+        }
+
+        @media (min-width: 551px) {
+            .container {
+                height: 100vh;
+                padding-top: 60px;
+            }
+        }
+
+        /* =========================================
+           Top Section (Logo)
+           ========================================= */
+        .top-section {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .logo {
+            width: 19rem;
+            max-width: 80%;
+        }
+
+        /* =========================================
+           Middle Section (Main Buttons)
+           ========================================= */
+        .middle-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* =========================================
+           Bottom Section (Action Buttons)
+           ========================================= */
+        .bottom-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* =========================================
+           Button Components
+           ========================================= */
+        /* استایل پایه برای روکش دکمه‌ها */
+        .base-btn-wrapper {
+            background-color: #461b00;
+            padding: 2px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7), 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .icon-btn-wrapper {
+            width: 250px;
+            aspect-ratio: 358 / 91;
+            border-radius: 50px;
+        }
+
+        .level-btn-wrapper {
+            width: 250px;
+            aspect-ratio: 406 / 125;
+            border-radius: 50px;
+        }
+
+        .close-btn-wrapper {
+            width: 38px;
+            aspect-ratio: 75 / 75;
+            border-radius: 50px;
+        }
+
+        .circle-btn-wrapper {
+            width: 80px;
+            height: 80px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* استایل ظرف تصویر دکمه‌ها */
+        .btn-image-container,
+        .circle-image-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transition: transform 0.1s ease-out;
+        }
+
+        .circle-image-container {
+            border-radius: 50%;
+        }
+
+        .btn-image-container:active,
+        .btn-image-container.active-press,
+        .circle-image-container:active,
+        .circle-image-container.active-press {
+            transform: scale(0.95);
+        }
+
+        .btn-image-container img,
+        .circle-image-container img {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .circle-image-container img {
+            border-radius: 50%;
+        }
+
+        .btn-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: rgb(110, 60, 0);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* =========================================
+           Modal Styles
+           ========================================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 350px;
+            max-width: 90vw;
+            aspect-ratio: 546 / 993;
+            background-image: url('assets/modal.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 20px;
+            transform: scale(0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            height: 8.5%;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+            color: #b79b78;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+            min-width: 131px;
+            text-align: center;
+            padding: 7px 25px 13px 25px;
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            padding: 20px;
+            padding-bottom: 60px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 8px;
+            right: 11px;
+            font-size: 45px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+
+
+
+        /* =========================================
+   Lock UI Styles (Professional)
+   ========================================= */
+
+        /* تغییر رنگ عکس پس‌زمینه دکمه در حالت قفل */
+        .grid-btn.locked .btn-image-container>img {
+            filter: grayscale(100%) brightness(0.55) sepia(30%);
+        }
+
+        /* نگهدارنده متن و قفل روی عکس دکمه */
+        .btn-content-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            /* متن را دقیقا وسط نگه می‌دارد */
+            align-items: center;
+            pointer-events: none;
+        }
+
+        /* لغو استایل‌های absolute قدیمی برای btn-text در مودال جدید */
+        .grid-btn .btn-text {
+            position: static;
+            transform: none;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        /* تغییر رنگ نوشته 3x3 در حالت قفل (روشن‌تر تا روی پس‌زمینه تیره خوانا باشد) */
+        .grid-btn.locked .btn-text {
+            color: #dfcdba;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        /* استایل بج (کادر تیره کنار عدد) */
+        .lock-badge {
+            display: none;
+            /* در حالت عادی مخفی است */
+
+            /* تنظیمات جدید برای چسبیدن به گوشه راست */
+            position: absolute;
+            left: 15px;
+            /* فاصله از لبه راست دکمه (میتوانید این عدد را کم یا زیاد کنید) */
+
+            background: linear-gradient(145deg, #2b1404, #120500);
+            color: #ffda75;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 1rem;
+            /* سایز فونت کمی جمع‌وجورتر برای گوشه */
+            font-weight: bold;
+            font-family: 'Vazirmatn', sans-serif;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 2px 3px rgba(255, 255, 255, 0.1);
+            border: 1px solid #000;
+            align-items: center;
+            gap: 4px;
+            direction: ltr;
+        }
+
+        /* نمایش بج قفل فقط زمانی که دکمه کلاس locked دارد */
+        .grid-btn.locked .lock-badge {
+            display: flex;
+        }
+
+        .lock-icon {
+            width: 16px;
+            /* سایز عکس قفل - در صورت نیاز تغییر دهید */
+            height: 16px;
+            object-fit: contain;
+            filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.8));
+            margin-top: -2px;
+            /* تنظیم جزئی برای اینکه دقیقا وسط بج قرار بگیرد */
+        }
+
+
+/* ۱. بالا کشیدن لوگو تا از زیر لایه سیاه transition.js در امان بماند */
+        .top-section, .logo {
+            position: relative;
+            z-index: 1000000 !important; /* بالاتر از 999999 */
+        }
+
+        /* ۲. آماده‌سازی المان‌های وسط و پایین برای انیمیشن ورود */
+        .middle-section, .bottom-section {
+            opacity: 0; /* در ابتدا مخفی */
+            animation: fadeSlideUp 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation-delay: 0.1s; /* کمی تاخیر تا سیاهی کامل برود */
+        }
+
+        /* ۳. کلیدواژه انیمیشن ورود نرم */
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+
+    .custom-modal-overlay { display: none; opacity: 0; transition: opacity 0.3s ease; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 99999; }
+    .custom-modal-overlay.active { display: flex; opacity: 1; }
+    .update-btn-confirm { background: #CC9B62; color: #2c1e16; font-weight: bold; }
+    .update-btn-cancel { background: #461b00; color: #dfcdba; border: 1px solid #CC9B62; }
+
+        /* Settings Modal & Native Wooden Language Switcher */
+        .settings-modal-body {
+            gap: 36px !important;
+            padding: 30px 18px 60px 18px !important;
+            justify-content: center !important;
+        }
+        .settings-sound-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        .lang-switcher-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            direction: ltr;
+        }
+        .lang-arrow-btn {
+            width: 46px;
+            height: 46px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+            transition: transform 0.1s ease-out;
+        }
+        .lang-arrow-btn:active {
+            transform: scale(0.9);
+        }
+        .lang-arrow-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+        }
+        .lang-pill-wrapper {
+            width: 185px;
+            aspect-ratio: 358 / 91;
+            border-radius: 50px;
+            flex-shrink: 0;
+        }
+        .lang-pill-wrapper .btn-text {
+            font-size: 1.25rem;
+        }
+        /* Keep Select Board modal layout identical across languages */
+        #record-modal .modal-body {
+            direction: rtl;
+        }
+        html[dir="ltr"] #updateChangelog {
+            text-align: left !important;
+        }
+
+
+
+    
+        /* =========================================
+           Daily Coin Reward Modal Styles
+           ========================================= */
+        #daily-reward-modal .shop-modal-content {
+            width: 350px;
+            max-width: 92vw;
+            aspect-ratio: 546 / 791;
+            background: url('assets/unlocke-modal.webp') center/cover no-repeat !important;
+            min-height: 0 !important;
+        }
+        #daily-reward-modal .shop-modal-header {
+            height: 8.5%;
+        }
+        #daily-reward-modal .shop-modal-title {
+            top: 50%;
+            transform: translate(-50%, -50%);
+            padding: 0 25px;
+        }
+        .daily-reward-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 18px 22px;
+            gap: 12px;
+        }
+        .daily-subtitle {
+            color: #ffda75;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 1px 1px 3px #000;
+            margin: 0;
+        }
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .daily-card {
+            background: rgba(35, 20, 10, 0.78);
+            border: 2px solid #7c5836;
+            border-radius: 12px;
+            padding: 7px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: #dfcdba;
+            font-size: 0.78rem;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+        .daily-card.day-7 {
+            grid-column: span 3;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            padding: 9px 12px;
+            background: linear-gradient(135deg, rgba(80, 48, 12, 0.9), rgba(45, 25, 8, 0.92));
+            border-color: #c59b27;
+        }
+        .daily-card.claimed {
+            background: rgba(24, 72, 32, 0.72);
+            border-color: #4caf50;
+            color: #c8f7c5;
+            opacity: 0.82;
+        }
+        .daily-card.today {
+            background: linear-gradient(145deg, rgba(140, 92, 18, 0.95), rgba(85, 48, 8, 0.95));
+            border: 2.5px solid #ffd54f;
+            box-shadow: 0 0 14px rgba(255, 213, 79, 0.55);
+            color: #fff;
+            transform: scale(1.04);
+        }
+        .daily-card img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        .daily-card .daily-amt {
+            font-weight: 900;
+            font-size: 0.92rem;
+            color: #ffd54f;
+        }
+        .daily-claim-btn {
+            width: 100%;
+            max-width: 240px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 2px solid #ffe082;
+            background: linear-gradient(135deg, #2ecc71 0%, #1e8449 100%);
+            color: #fff;
+            font-family: inherit;
+            font-size: 1.08rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(30, 132, 73, 0.45), 0 3px 0 #145a32;
+        }
+        .daily-claim-btn:active {
+            transform: scale(0.96);
+        }
+
+    </style>
+    <!-- ویجت تبلیغات ادلی (Adly) -->
+    <script>
+        if (!window.Eitaa && window.parent && window.parent.Eitaa) {
+            window.Eitaa = window.parent.Eitaa;
+        }
+        window.initAdlyWidget = function () {
+            if (window.__adlyInitialized) return;
+            var container = document.getElementById('adly-container');
+            if (!container || !window.AdlyWidget || typeof window.AdlyWidget.init !== 'function') return;
+            window.__adlyInitialized = true;
+            window.AdlyWidget.init({
+                apiKey: '2af9fc97394d02824ce012601108e89b',
+                containerId: 'adly-container',
+                barnamk: '@holvaje_app',
+                appRef: 191
+            });
+        };
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.initAdlyWidget) window.initAdlyWidget();
+        });
+    </script>
+    <script src="https://myadino.ir/widget/adly-widget.js" async onload="window.initAdlyWidget && window.initAdlyWidget()"></script>
+</head>
+
+<body>
+    <div class="notch-space"></div>
+    <div class="overlay"></div>
+
+    <main class="container">
+        <!-- بخش بالا: لوگو -->
+        <header class="top-section">
+            <img src="assets/logo.webp" alt="لوگوی بازی" data-i18n-alt="app.logoAlt" data-i18n-logo class="logo">
+        </header>
+
+        <!-- بخش وسط: دکمه‌های اصلی -->
+        <section class="middle-section">
+            <div class="base-btn-wrapper icon-btn-wrapper">
+                <div class="btn-image-container" id="btn-start">
+                    <img src="assets/btn.webp" alt="دکمه شروع بازی">
+                    <span class="btn-text" data-i18n="main.startGame">شروع بازی</span>
+                </div>
+            </div>
+            <div class="base-btn-wrapper icon-btn-wrapper">
+                <div class="btn-image-container" id="btn-record-game">
+                    <img src="assets/btn.webp" alt="بازی آزاد">
+                    <span class="btn-text" data-i18n="main.freePlay">بازی آزاد</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- بخش پایین: دکمه‌های تنظیمات و آمار -->
+        <section class="bottom-section">
+
+            
+            <button class="base-btn-wrapper circle-btn-wrapper" id="btn-shop" aria-label="فروشگاه" data-i18n-aria="main.shop">
+                <div class="circle-image-container">
+                    <img src="assets/coin.webp" alt="فروشگاه" onerror="this.src='assets/shop.webp'"> </div>
+            </button>
+
+            <button class="base-btn-wrapper circle-btn-wrapper" id="btn-stats" aria-label="آمار بازی" data-i18n-aria="main.stats">
+                <div class="circle-image-container">
+                    <img src="assets/chart.webp" alt="آمار بازی">
+                </div>
+            </button>
+
+            <button class="base-btn-wrapper circle-btn-wrapper" id="btn-settings" aria-label="تنظیمات" data-i18n-aria="main.settings">
+                <div class="circle-image-container">
+                    <img src="assets/settings.webp" alt="تنظیمات" data-i18n-alt="main.settings">
+                </div>
+            </button>
+
+
+        </section>
+            <div id="adly-container" style="width: 100%; max-width: 340px; margin: 12px auto 0 auto; z-index: 5;"></div>
+    </main>
+
+    <!-- مودال انتخاب مرحله -->
+    <div id="record-modal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- هدر مودال -->
+            <div class="modal-header">
+                <h2 class="modal-title" data-i18n="main.selectLevel">انتخاب مرحله</h2>
+                <div id="close-record-modal" class="base-btn-wrapper close-btn-wrapper close-modal" aria-label="بستن">
+                    <div class="btn-image-container">
+                        <img src="assets/close.webp" alt="بستن">
+                    </div>
+                </div>
+            </div>
+
+            <!-- بدنه مودال -->
+            <div class="modal-body">
+                <div class="base-btn-wrapper icon-btn-wrapper grid-btn" data-size="3" data-unlock="9">
+                    <div class="btn-image-container">
+                        <img src="assets/level-btn.webp" alt="Level 3x3">
+                        <div class="btn-content-wrapper">
+                            <span class="btn-text">3×3</span>
+                            <div class="lock-badge">
+                                <img src="assets/icons/lock.webp" alt="lock" class="lock-icon"
+                                    style="width: 20px; height: 20px;">
+                                <span>+9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="base-btn-wrapper icon-btn-wrapper grid-btn" data-size="4" data-unlock="25">
+                    <div class="btn-image-container">
+                        <img src="assets/level-btn.webp" alt="Level 4x4">
+                        <div class="btn-content-wrapper">
+                            <span class="btn-text">4×4</span>
+                            <div class="lock-badge">
+                                <img src="assets/icons/lock.webp" alt="lock" class="lock-icon"
+                                    style="width: 20px; height: 20px;">
+                                <span>+25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="base-btn-wrapper icon-btn-wrapper grid-btn" data-size="5" data-unlock="50">
+                    <div class="btn-image-container">
+                        <img src="assets/level-btn.webp" alt="Level 5x5">
+                        <div class="btn-content-wrapper">
+                            <span class="btn-text">5×5</span>
+                            <div class="lock-badge">
+                                <img src="assets/icons/lock.webp" alt="lock" class="lock-icon"
+                                    style="width: 20px; height: 20px;">
+                                <span>+50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="base-btn-wrapper icon-btn-wrapper grid-btn" data-size="6" data-unlock="56">
+                    <div class="btn-image-container">
+                        <img src="assets/level-btn.webp" alt="Level 6x6">
+                        <div class="btn-content-wrapper">
+                            <span class="btn-text">6×6</span>
+                            <div class="lock-badge">
+                                <img src="assets/icons/lock.webp" alt="lock" class="lock-icon"
+                                    style="width: 20px; height: 20px;">
+                                <span>+56</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- مودال درخواست نصب بازی از مایکت -->
+        <!-- مودال جایزه سکه روزانه -->
+    <div id="daily-reward-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title" id="dailyRewardTitle">جایزه روزانه</h2>
+                <div id="close-daily-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+            <div class="daily-reward-body">
+                <p class="daily-subtitle" id="dailyRewardSubtitle">هر روز برگرد و سکه رایگان بگیر!</p>
+                <div class="daily-grid" id="dailyRewardGrid"></div>
+                <button type="button" class="daily-claim-btn" id="claimDailyRewardBtn">
+                    <img src="assets/icons/coin.webp" alt="سکه" style="width: 24px; height: 24px;">
+                    <span id="claimDailyRewardText">دریافت جایزه</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="install-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content install-modal-size">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title">نصب از مایکت</h2>
+                <div id="close-install-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+            <div class="shop-modal-body install-body">
+                <div class="myket-hero-badge">
+                    <img src="assets/icons/myket.webp" alt="مایکت">
+                </div>
+                <p class="install-desc">برای دریافت سکه و امکانات کامل،<br>بازی را از مایکت نصب کنید</p>
+                <div class="stores-container">
+                    <a href="https://myket.ir/app/com.shmousavi.holvajeh" target="_blank" class="store-link myket-cta-btn">
+                        <img src="assets/icons/myket.webp" alt="مایکت" class="myket-btn-icon">
+                        <span>دریافت و نصب از مایکت</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="shop-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title" data-i18n="shop.title">خرید سکه</h2>
+                <div id="close-shop-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+
+            <div class="shop-modal-body shop-body">
+                <div class="shop-list">
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-1.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack800Title">۸۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack800Desc">کیسه کوچک</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_800" data-i18n="shop.pack800Price">۳۵,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-2.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack2200Title">۲۲۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack2200Desc">کیسه متوسط</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_2200" data-i18n="shop.pack2200Price">۷۹,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-3.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack4500Title">۴۵۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack4500Desc">صندوقچه</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_4500" data-i18n="shop.pack4500Price">۱۵۹,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-4.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack10000Title">۱۰۰۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack10000Desc">گنجینه سلطنتی</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_10000" data-i18n="shop.pack10000Price">۳۱۹,۰۰۰</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تنظیمات و انتخاب زبان -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" data-i18n="main.settings">تنظیمات</h2>
+                <div id="close-settings-modal" class="base-btn-wrapper close-btn-wrapper close-modal" aria-label="بستن" data-i18n-aria="common.close">
+                    <div class="btn-image-container">
+                        <img src="assets/close.webp" alt="بستن" data-i18n-alt="common.close">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body settings-modal-body">
+                <div class="settings-sound-wrapper">
+                    <button class="base-btn-wrapper circle-btn-wrapper" id="btn-sound" aria-label="تنظیمات صدا" data-i18n-aria="main.soundSettings">
+                        <div class="circle-image-container">
+                            <img src="assets/sound.webp" alt="صدا" data-i18n-alt="main.soundSettings">
+                        </div>
+                    </button>
+                </div>
+                <div class="lang-switcher-row" aria-label="زبان بازی" data-i18n-aria="main.languageLabel">
+                    <button type="button" id="lang-prev-btn" class="lang-arrow-btn" aria-label="قبلی" data-i18n-aria="common.prev">
+                        <img src="assets/icons/chevron-left.webp" alt="قبلی" data-i18n-alt="common.prev">
+                    </button>
+                    <div class="base-btn-wrapper lang-pill-wrapper" id="lang-current-btn">
+                        <div class="btn-image-container">
+                            <img src="assets/lang-btn.webp" onerror="this.onerror=null;this.src='assets/btn.webp';" alt="Language">
+                            <span class="btn-text" id="lang-current-label">فارسی</span>
+                        </div>
+                    </div>
+                    <button type="button" id="lang-next-btn" class="lang-arrow-btn" aria-label="بعدی" data-i18n-aria="common.next">
+                        <img src="assets/icons/chevron-right.webp" alt="بعدی" data-i18n-alt="common.next">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div id="updateModal" class="custom-modal-overlay">
+    <div class="custom-modal-box" style="width: 320px; background: #2c1e16 url('assets/container-bg.webp') center/cover; border-radius: 20px; padding: 20px; border: 3px solid #CC9B62; box-shadow: 0 10px 25px rgba(0,0,0,0.8);">
+        <div class="modal-icon" style="text-align: center; margin-bottom: 10px;">
+            <img src="assets/reset.webp" alt="آپدیت" class="webp-modal-icon" style="width: 60px; filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));">
+        </div>
+        <h3 class="modal-title" id="updateTitle" data-i18n="main.updateTitle" style="text-align: center; color: #ffda75; font-size: 1.2rem; text-shadow: 2px 2px 4px #000; position: static; transform: none; padding: 0;">نسخه جدید منتشر شد!</h3>
+        
+        <div id="updateChangelog" class="modal-scroll-content" style="max-height: 200px; overflow-y: auto; text-align: right; padding: 15px; background: rgba(70, 27, 0, 0.8); border-radius: 12px; margin: 15px 0; color: #fff; font-size: 0.95rem; line-height: 1.8; border: 1px solid #000; box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);">
+        </div>
+
+        <div class="modal-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="modal-btn update-btn-cancel" data-i18n="common.later" onclick="deferUpdate()" style="flex: 1; padding: 12px; border-radius: 15px; font-family: inherit; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.4);">بعداً</button>
+            <button class="modal-btn update-btn-confirm" data-i18n="main.updateBtn" onclick="performMyketUpdate()" style="flex: 1; padding: 12px; border-radius: 15px; border: none; font-family: inherit; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.4);">به‌روزرسانی</button>
+        </div>
+    </div>
+</div>
+
+    <script src="assets/js/crypto-js.min.js"></script>
+    <script src="security.js"></script>
+    <script src="i18n.js"></script>
+    <script src="locales/fa.js"></script>
+    <script src="locales/en.js"></script>
+    <script src="locales/init.js"></script>
+    
+    <script src="audio.js"></script>
+    <script src="storage.js"></script>
+    <script src="shop.js"></script>
+    
+    <script src="main.js"></script>
+    <script src="security-source.js"></script>
+</body>
+</html>

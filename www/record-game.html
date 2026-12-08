@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#CC9B62">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n="game.pageTitle">بازی</title>
+    <script src="transitions.js"></script>
+    <head>
+        <script src="transitions.js"></script>
+        <link rel="stylesheet" href="shop.css">
+        <!-- ویجت تبلیغات ادلی (Adly) -->
+    <script>
+        if (!window.Eitaa && window.parent && window.parent.Eitaa) {
+            window.Eitaa = window.parent.Eitaa;
+        }
+        window.initAdlyWidget = function () {
+            if (window.__adlyInitialized) return;
+            var container = document.getElementById('adly-container');
+            if (!container && window.__adlyLastSlot) {
+                var slot = document.getElementById(window.__adlyLastSlot);
+                if (slot) {
+                    container = document.createElement('div');
+                    container.id = 'adly-container';
+                    slot.appendChild(container);
+                }
+            }
+            if (!container || !window.AdlyWidget || typeof window.AdlyWidget.init !== 'function') return;
+            window.__adlyInitialized = true;
+            window.AdlyWidget.init({
+                apiKey: '2af9fc97394d02824ce012601108e89b',
+                containerId: 'adly-container',
+                barnamk: '@holvaje_app',
+                appRef: 191
+            });
+        };
+        window.showAdlyInSlot = function (slotId) {
+            var slot = document.getElementById(slotId);
+            if (!slot) return;
+            var container = document.getElementById('adly-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'adly-container';
+            }
+            if (container.parentNode !== slot) {
+                slot.appendChild(container);
+            }
+            window.__adlyLastSlot = slotId;
+            window.initAdlyWidget();
+        };
+    </script>
+    <script src="https://myadino.ir/widget/adly-widget.js" async onload="window.initAdlyWidget && window.initAdlyWidget()"></script>
+</head>
+    <!-- استفاده از آیکون‌های FontAwesome که قبلاً دانلود کرده‌اید -->
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <style>
+        :root {
+            --wood-dark: #3e2723;
+            --wood-light: #5d4037;
+            --text-color: #fff;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none !important;
+            outline: none !important;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('assets/fonts/Vazirmatn-Medium.ttf') format('truetype');
+        }
+
+        /* پس زمینه چوبی کل صفحه و جلوگیری از اسکرول */
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: url('assets/record/container-bg.webp') center/cover no-repeat;
+            color: var(--text-color);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+        html {
+            background-color: #CC9B62 !important;
+        }
+        /* کانتینر اصلی بازی مناسب برای موبایل و دسکتاپ */
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            /* ایجاد فضای امن برای ناچ دوربین (حداقل 15 پیکسل یا به اندازه ناچ) */
+        }
+        /* ---------------- Header (Top Bar) ---------------- */
+        .notch-space {
+            width: 100%;
+            height: 40px;
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+        @media (min-width: 550px) {
+            .notch-space {
+                display: none; 
+            }}
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: url('assets/record/top-bar.webp') center/auto 100% repeat-x;
+    padding: 8px 10px 10px 10px;
+    margin-bottom: 5px; /* کاهش مارجین غیرضروری */
+    border: none;
+    box-shadow: none;
+    min-height: 60px; 
+}
+
+
+/* --- ایجاد جایگاه ثابت برای دکمه های بالایی --- */
+.icon-btn-wrapper {
+    background-color: #1f0c00;
+    width: 45px;
+    height: 45px;
+    border-radius: 21px;
+    display: inline-block;
+}
+
+.top-bar .icon-btn {
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    transition: transform 0.2s;
+    width: 100%; /* تغییر به 100% برای پر کردن جایگاه */
+    height: 100%; /* تغییر به 100% برای پر کردن جایگاه */
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: inline-block;
+}
+
+
+
+
+        #reset-btn {
+            background-image: url('assets/reset.webp');
+            border: 2px solid #1f0c00;
+            border-radius: 50px;
+        }
+        .btn-exit {
+            background-image: url('assets/back.webp');
+            border: 2px solid #1f0c00;
+            border-radius: 50px;
+        }
+
+        .top-bar .icon-btn:active { transform: scale(0.88); }
+        
+        #level-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        /* ---------------- Stats Area ---------------- */
+/* --- کدهای CSS جدید که باید اضافه شوند --- */
+.top-bar-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-grow: 1;
+    gap: 5px;
+}
+
+.top-bar-moves {
+    font-size: 0.85rem;
+    color: #eee;
+    /* عکس پس زمینه تعداد حرکت */
+    background: url('assets/top-bar-moves.webp') center/100% 100% no-repeat;
+    border-radius: 0;
+    min-width: 117px;
+    text-align: center;
+}
+
+
+.top-bar-time {
+    background: #3d2100 url('assets/top-bar-time.webp') center/100% 100% no-repeat;
+    color: #b79b78;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    min-width: 131px;
+    text-align: center;
+}
+#hint-text {
+    text-align: center;
+    font-size: 1rem;
+    color: #ffeb3b;
+    margin: 10px 0 20px 0;
+    padding: 8px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    font-weight: 500;
+}
+
+.limits-container {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+
+        /* ---------------- Board ---------------- */
+        .board-wrapper {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* تغییر یافت: محتوا از بالا شروع به چیده شدن می‌کند */
+            align-items: center;
+            overflow: hidden;
+            /* ویژگی gap را حذف کردیم چون با margin فاصله را کنترل می‌کنیم */
+        }
+
+
+/* ---------------- Board ---------------- */
+#board {
+    background: url('assets/board-bg.webp') center/cover;
+    border-radius: 6px;
+    display: grid;
+    gap: 1px;
+    aspect-ratio: 1 / 1;
+    /* تغییر یافته برای فضای امن در دسکتاپ */
+    width: min(95vw, calc(100dvh - 460px)); 
+    max-width: 600px;
+    max-height: 100%;
+    position: relative;
+    padding: 8px; 
+}
+
+#board.strict-mode-active {
+    width: min(90vw, calc(100dvh - 460px));
+}
+#board.no-limits {
+    width: min(95vw, calc(100dvh - 390px));
+}
+
+#board.strict-mode-active.no-limits {
+    width: min(90vw, calc(100dvh - 390px));
+}
+
+        /* ---------------- Tiles (بدون تغییر استایل اصلی) ---------------- */
+.tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;  /* برای هماهنگی با 1fr */
+    height: 100%; /* برای هماهنگی با 1fr */
+    border-radius: 0;
+    
+    background-image: url('assets/tile-bg.webp');
+    background-size: cover;
+    background-position: center;
+    
+    color: #4a2600;
+    font-weight: 900;
+    
+    box-sizing: border-box;
+    box-shadow: none;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    
+    position: relative;
+    transform-style: preserve-3d;
+    transform-origin: center center;
+    backface-visibility: hidden;
+    will-change: transform;
+    transform: translateZ(0);
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+
+}
+.tile span {
+    font-size: 45cqi; /* این عدد بر اساس عرض خود تایل محاسبه خواهد شد */
+}
+
+.tile:active {
+    cursor: grabbing;
+}
+
+/* برای زمانی که مهره در حال کشیده شدن با دست است */
+.tile.dragging {
+    transition: none !important; 
+    z-index: 10;
+}
+
+.tile.moving {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+    z-index: 20;
+    will-change: transform;
+}
+#holding-area, .tile {
+    container-type: inline-size;
+}
+
+/* در صورتی که المان کلون شده مستقیما به body اضافه می‌شود، سایز آن را محدود کنید */
+body > .tile.clone {
+    width: 55px !important; /* هم‌اندازه تایل‌های معمولی */
+    height: 55px !important;
+}
+/* ----------------------------------------- */
+/* خانه خالی (حفره روی تخته) */
+/* ----------------------------------------- */
+.tile.empty {
+    background: none; 
+    border: none; 
+    box-shadow: inset 4px 4px 12px rgba(0, 0, 0, 0.9);
+    cursor: default;
+    z-index: 1;
+    transition: none; /* این خط را اضافه کنید */
+
+}
+
+/* استایل راهنمای رنگی برای خانه‌های خالی */
+.tile.empty[style*="background-color"] {
+    border: 2px dashed rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+/* ----------------------------------------- */
+/* مهره قرار گرفته در جای درست */
+/* ----------------------------------------- */
+.tile.correct {
+    background-image: url('assets/tile-correct-bg.webp');
+    background-size: cover;
+    color: #103306;
+    text-shadow: -1px -1px 2px rgba(0, 0, 0, 0.5), 1px 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+/* استایل راهنمای رنگی برای خانه‌های درست */
+.tile.correct[style*="background-color"] {
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s ease;
+}
+
+/* ----------------------------------------- */
+/* انیمیشن پالس هنگام درست شدن کلمه */
+/* ----------------------------------------- */
+.tile.newly-correct {
+    animation: correctPulse 0.5s ease;
+}
+
+@keyframes correctPulse {
+    0%, 100% { transform: scale(1);z-index: 50; }
+    50% { transform: scale(1.1);z-index: 50; }
+}
+
+/* ----------------------------------------- */
+/* انتخاب شده برای جابجایی مستقیم (Swap) */
+/* ----------------------------------------- */
+.selected-swap {
+    transform: scale(1.15) translateZ(0); /* اضافه شدن translateZ برای شتاب‌دهی سخت‌افزاری */
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.77);
+    z-index: 50; /* افزایش z-index برای جلوگیری از رفتن زیر سایر مهره‌ها */
+    /* اعمال ترانزیشن فقط روی ویژگی‌هایی که تغییر می‌کنند */
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+    will-change: transform, box-shadow; /* به مرورگر می‌فهماند که این مقادیر تغییر خواهند کرد */
+}
+/* انیمیشن لرزش شبیه به Jiggle Mode آیفون */
+@keyframes jiggle {
+    0% { transform: rotate(-1.5deg) translateY(-1px); }
+    50% { transform: rotate(1.5deg) translateY(1px); }
+    100% { transform: rotate(-1.5deg) translateY(-1px); }
+}
+
+/* کلاسی که در زمان استخراج به مهره‌ها داده می‌شود */
+.tile.jiggle-mode {
+    animation: jiggle 0.25s infinite ease-in-out;
+    cursor: crosshair !important;
+}
+
+/* برای اینکه لرزش مهره‌ها کاملا یکنواخت و رباتی نباشد، زمانبندی مهره‌های زوج را کمی تغییر می‌دهیم */
+.tile.jiggle-mode:nth-child(even) {
+    animation-duration: 0.3s;
+    animation-direction: reverse;
+}
+
+
+
+/* انیمیشن انتظار برای انتخاب مهره در حالت Swap */
+@keyframes swapPulse {
+0% { transform: translateY(0px);}
+    50% { transform: translateY(-3px);}
+    100% { transform: translateY(0px);}
+}
+.tile.tile.swap-ready:nth-child(even) {
+    animation-delay: 0.2s;
+}
+/* کلاسی که به تمام مهره‌ها در زمان فعال بودن دکمه اضافه می‌شود */
+.tile.swap-ready {
+    animation: swapPulse 1.5s infinite ease-in-out;
+    cursor: grab !important;
+}
+
+/* استایل مهره اول که انتخاب شده (توقف انیمیشن قبلی و نمایش استایل انتخاب) */
+.tile.swap-selected {
+    transform: scale(1.12) !important;
+    box-shadow: 0 0 25px 8px rgba(255, 215, 0, 0.85) !important;
+    z-index: 25 !important;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+        /* ---------------- Bottom Tools ---------------- */
+.tools-area {
+    width: 100%;
+    max-width: 500px; /* <--- جلوگیری از عریض شدن در دسکتاپ ---> */
+    margin-left: auto; /* <--- وسط چین کردن ---> */
+    margin-right: auto; /* <--- وسط چین کردن ---> */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;    
+    margin-bottom: 15px; /* <--- حاشیه امن از پایین ---> */
+    border: none;
+    box-shadow: none;
+    z-index: 5;
+}
+.floating-wallet {
+    position: absolute;
+    top: 0px;
+    right: 15px;
+    background: linear-gradient(145deg, #4e342e, #3e2723);
+    border: 2px solid #2d1c15;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 3px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #FFD700;
+    font-weight: bold;
+    font-size: 1.1rem;
+    z-index: 10;
+    background: url('assets/record/top-bar.webp') center/auto 100% repeat-x;
+}
+
+        #hint-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #ddd;
+            min-height: 1.5em;
+        }
+
+        .helpers { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            /* استفاده از clamp برای تغییر نرم فاصله بین دکمه‌ها در گوشی‌های مختلف */
+            gap: clamp(10px, 4vw, 20px); 
+        }
+        .befor-icon {
+            /* ترفند اصلی: دکمه‌ها تمایل دارند 75px باشند، اما در صفحه‌های خیلی باریک نهایتاً تا 60px جمع می‌شوند تا از کادر بیرون نزنند */
+            width: clamp(60px, 18vw, 75px); 
+            height: auto;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            position: relative; 
+            z-index: 1;
+        }
+        .befor-icon::before {
+            content: "";
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160%;
+            aspect-ratio: 1 / 1;
+            background: url('assets/helper-bg.webp') center/contain no-repeat;
+            z-index: -1;
+        }
+        #swap-btn {
+            width: 100%; /* عرض دکمه (قابل تنظیم) */
+            height: 100%;
+            aspect-ratio: 546 / 536; /* نسبت ابعاد عکس شما */
+            background: url('assets/swap-btn.webp') center/contain no-repeat;
+            
+            /* لغو استایل‌های دایره‌ای قبلی */
+            background-color: transparent;
+            box-shadow: none;
+            border: none;
+        }
+        #swap-btn:active {
+            transform: scale(0.9);
+        }
+        #extract-btn {
+            width: 100%; /* عرض دکمه (قابل تنظیم) */
+            height: 100%;
+            aspect-ratio: 546 / 536; /* نسبت ابعاد عکس شما */
+            background: url('assets/extract-btn.webp') center/contain no-repeat;
+            
+            /* لغو استایل‌های دایره‌ای قبلی */
+            background-color: transparent;
+            box-shadow: none;
+            border: none;
+        }
+        #extract-btn:active {
+            transform: scale(0.9);
+        }
+        #reveal-btn {
+            width: 100%; /* عرض دکمه (قابل تنظیم) */
+            height: 100%;
+            aspect-ratio: 546 / 536; /* نسبت ابعاد عکس شما */
+            background: url('assets/reveal-btn.webp') center/contain no-repeat;
+            
+            /* لغو استایل‌های دایره‌ای قبلی */
+            background-color: transparent;
+            box-shadow: none;
+            border: none;
+        }
+        #reveal-btn:active {
+            transform: scale(0.9);
+        }
+        .helper-btn {
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            filter: drop-shadow(0px 6px 4px rgba(0, 0, 0, 0.55));
+        }
+        .helper-btn:active { transform: scale(0.9); box-shadow: 0 2px 3px rgba(0,0,0,0.4);filter: drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.7)); }
+
+#holding-area-container { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    width: 100%;
+    margin-bottom: 5px; 
+    transition: opacity 0.3s ease;
+}
+#holding-area {
+    /* سایز هولدینگ کمی فشرده‌تر شد تا فضای دکمه‌های اصلی حفظ شود */
+    width: 55px; 
+    height: 55px;
+    border: 2px dashed #ffb74d;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(62, 39, 35, 0.7);
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.8), 0 4px 6px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+}
+        /* ---------------- Toast Message ---------------- */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        #message {
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            text-align: center;
+            opacity: 0; /* حالت پیشفرض مخفی */
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(20px);
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border: 1px solid #555;
+        }
+        /* این کلاس در جاوااسکریپت برای نمایش پیام اضافه می‌شود */
+        #message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* المان‌های مخفی که game.js نیاز دارد تا خطا ندهد */
+        .hidden-element { display: none !important; }
+
+        /* ---------------- Modals ---------------- */
+
+/* تعریف انیمیشن‌ها */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* اعمال انیمیشن به پس زمینه و محتوای مودال وقتی فعال می‌شوند */
+.modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+.modal-overlay.active .modal-content {
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: none; /* در JS تغییر میکند */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: url('assets/record/container-bg.webp') center/cover;
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            width: 90%;
+            max-width: 330px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .modal-title { font-size: 2rem; margin-bottom: 20px; }
+        
+        .modal-stats {
+            background: rgb(104 41 0 / 50%);
+            padding: 20px 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 6px 0px rgba(0, 0, 0, 0.8), inset 0 1px 3px rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .stat-label {
+            font-size: 1.1rem;
+            color: #e6e6e6; /* رنگ روشن برای عنوان */
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffce73; /* رنگ طلایی برای مقدار */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+        }
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-stats p { margin: 10px 0; display: flex; justify-content: space-between; padding: 0 10px;}
+
+        .modal-actions { display: flex; gap: 15px; }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.1rem;
+            font-family: inherit;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .btn-next {
+            background: url('assets/swap-btn.webpswap-btn.webp') center/cover;
+            box-shadow: 0px 5px 0px 0px rgba(0, 0, 0, 0.6);
+            color: rgb(255, 215, 0);
+            text-shadow: 0px 0px 1px rgba(0, 0, 0, 0.5);
+            border: 2px solid #2f1900;
+            min-height: 65px;
+         }
+         
+        .btn-next:active { transform: translateY(4px); box-shadow: none; }
+        
+
+
+/* --- استایل‌های اختصاصی مودال باخت --- */
+.lose-title {
+    color: #6F3514;
+}
+
+.lose-title i {
+    vertical-align: middle;
+    margin-left: 8px;
+    font-size: 1.2em;
+}
+
+.lose-stats-box {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 30px 15px;
+}
+
+.lose-icon {
+    font-size: 2.5rem;
+    color: #ffb74d;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.8));
+}
+
+.lose-text {
+    color: #f5f5f5;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+    margin: 0;
+}
+
+
+
+
+        .btn-map,.btn-retry { 
+            background: url('assets/swap-btn.webpswap-btn.webp') center/cover;
+            color: #754000;
+            text-shadow: 0px 0px 1px rgba(0, 0, 0, 0.5);
+            box-shadow: 0px 5px 0px 0px rgba(0, 0, 0, 0.6);
+            border: 2px solid;
+        }
+        .btn-map:active { transform: translateY(4px); box-shadow: none; }
+        
+        .btn-retry:active { transform: translateY(4px); box-shadow: none; }
+
+
+/* =========================================
+   UI Design: Wooden Theme (Mobile-First)
+   ========================================= */
+
+/* استایل پایه برای تمام پنل‌های چوبی */
+.wood-panel {
+    background-color: #8B5A2B;
+    background-image: linear-gradient(45deg, #704214, #8B5A2B); 
+    border: 3px solid #3E2723;
+    border-radius: 8px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.5), inset 0 0 8px rgba(0,0,0,0.6);
+    margin: 0 auto 8px auto; /* کاهش مارجین برای باز شدن فضا */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    color: #fff;
+    box-sizing: border-box;
+}
+/* تابلو محدودیت‌ها (بزرگ‌تر و چشم‌گیرتر) */
+/* --- تابلوی اصلی محدودیت‌ها (بزرگ‌ترین کادر بالای صفحه) --- */
+.limits-board {
+    width: 95%;
+    max-width: 450px;
+    padding: 15px 20px; /* افزایش جزئی پدینگ برای قرارگیری متن در مرکز چوب */
+    background: url('assets/limits-board-bg.webp') center/100% 100% no-repeat;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* --- تابلوی ماموریت‌ها (کادر زیر تابلوی اصلی) --- */
+.mission-board {
+    width: 85%;
+    max-width: 420px; /* <--- اضافه شد ---> */
+    padding: 12px 15px;
+    background: url('assets/record/mission-board-bg.webp') center/100% 100% no-repeat;
+    border: none !important;
+    box-shadow: none !important;
+}
+/* افکت حکاکی روی چوب (Engraved Text) برای اعداد و متن‌ها */
+.carved-text {
+    font-family: 'Courier New', Courier, monospace; /* فونت موقت، بهتر است با یک فونت بولد و خوانا جایگزین شود */
+    font-weight: 900;
+    font-size: 1.4em;
+    color: #F5DEB3; /* رنگ طلایی/کرم روشن */
+    /* ترفند CSS برای فرورفتگی متن در چوب */
+    text-shadow: -1px -1px 2px rgba(0,0,0,0.8), 1px 1px 2px rgba(255,255,255,0.2);
+    margin-left: 5px;
+}
+
+/* انیمیشن تپش و هشدار قرمز برای زمانی که حرکت یا زمان رو به اتمام است */
+@keyframes pulseWarning {
+    0% { color: #F5DEB3; transform: scale(1); text-shadow: -1px -1px 2px rgba(0,0,0,0.8); }
+    50% { color: #FF3333; transform: scale(1.15); text-shadow: 0 0 10px #FF0000; }
+    100% { color: #F5DEB3; transform: scale(1); text-shadow: -1px -1px 2px rgba(0,0,0,0.8); }
+}
+
+/* با اضافه کردن این کلاس با جاوااسکریپت، المان شروع به تپش می‌کند */
+.warning-state {
+    animation: pulseWarning 1s infinite;
+    display: inline-block; /* برای اینکه transform روی span کار کند */
+}
+
+
+
+
+
+
+
+
+/* انیمیشن پرش و درخشش هنگام تغییر عدد شمارنده */
+@keyframes popUpdate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); color: #ad8200; text-shadow: 0 0 10px #FFD700; }
+    100% { transform: scale(1); }
+}
+
+.anim-update {
+    animation: popUpdate 0.6s ease-out;
+    display: inline-block; /* برای اعمال درست transform */
+}
+
+
+.limit-box {
+    background: url('assets/limit-box-bg.webp') center/100% 100% no-repeat !important;
+    color: #fff;
+    padding: 6px 15px;
+    border-radius: 0; /* حذف گوشه‌های گرد قبلی چون روی عکس تنظیم شده است */
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 45px;
+}
+
+#mission-targets div {
+    background: url('assets/record/mission-tag-bg.webp') center/100% 100% no-repeat !important;
+    color: #3E2723; /* رنگ قهوه‌ای سوخته برای هماهنگی با سوختگی لبه‌ها */
+    padding: 6px 14px !important;
+    border: none !important;
+    font-weight: bold;
+    font-size: 0.95em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-shadow: none;
+    box-shadow: none !important;
+}
+
+#mission-targets {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    /* استفاده از vh (درصد ارتفاع صفحه) به جای پیکسل ثابت */
+    max-height: 15vh; 
+    overflow-y: auto;
+    padding: 5px;
+}
+
+
+
+.board-container-with-tabs {
+    position: relative; 
+    display: flex; 
+    margin-right: 24px; 
+    padding-right: 0; 
+    box-sizing: border-box; /* تغییر به border-box برای جلوگیری از بیرون‌زدگی */
+    max-width: calc(100% - 24px); /* جلوگیری از عبور از عرض صفحه با در نظر گرفتن تب‌ها */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* نگهدارنده دکمه و قیمت */
+.helper-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin: 0 10px;
+}
+
+.helper-price-tag {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    background-color: #3e2723;
+    color: #ffd54f;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 6px;
+    box-shadow: inset 0px 4px 6px rgba(0, 0, 0, 0.7), 0px 1px 1px rgba(255, 255, 255, 0.2);
+    border: 1px solid #1a0f07;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+    min-width: max-content;
+}
+
+/* انیمیشن پرتاب سکه به هوا */
+.flying-coin {
+    position: fixed;
+    font-size: 22px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: fly-up-fade 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes fly-up-fade {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-90px) scale(1.5) rotate(30deg); opacity: 0; }
+}
+
+/* لرزش در صورت نداشتن سکه */
+@keyframes shake-error {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+.insufficient-coins {
+    animation: shake-error 0.4s ease-in-out;
+    filter: brightness(0.6) sepia(1) hue-rotate(-50deg) saturate(5); /* قرمز شدن موقت */
+}
+
+
+
+@keyframes cleanPulseHint {
+    0% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); 
+        filter: brightness(1);
+        z-index: 100; 
+    }
+    40% { 
+        transform: scale(1.12); /* کمی بزرگ شدن ملایم */
+        box-shadow: 0 0 20px 5px rgba(255, 215, 0, 0.7); /* هاله نور طلایی */
+        filter: brightness(1.25); /* روشن‌تر شدن خود مهره */
+        z-index: 100; 
+    }
+    100% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); 
+        filter: brightness(1);
+        z-index: 1; 
+    }
+}
+
+.clean-pulse-hint {
+    animation: cleanPulseHint 1s ease-in-out;
+    position: relative;
+}
+.pulse-hint {
+    animation: pulseHintAnim 1s ease-in-out;
+    position: relative; /* برای جلوگیری از رفتن به زیر کاشی‌های دیگر */
+}
+#reveal-btn {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 546 / 536; /* همان نسبت ابعاد دکمه‌های دیگر */
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    
+    /* اگر در آینده عکسی شبیه به دکمه‌های استخراج یا جابجایی برای این آیتم ساختید، 
+       آیکون لامپ را از HTML پاک کنید و کامنت خط زیر را بردارید: */
+    /* background: url('assets/reveal-btn.webp') center/contain no-repeat; */
+}
+#reveal-btn:active {
+    transform: scale(0.9);
+}
+
+/* ========================================= */
+/* انیمیشن ورود نرم هدر سکه و پرواز آن‌ها */
+/* ========================================= */
+@keyframes headerSlideDown {
+    from {
+        transform: translateX(-50%) translateY(-60px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+.win-header-animate {
+    display: flex !important;
+    animation: headerSlideDown 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.win-flying-coin {
+    position: fixed;
+    font-size: 1.8rem;
+    color: #FFD700;
+    text-shadow: 0px 3px 6px rgba(0,0,0,0.8);
+    pointer-events: none;
+    z-index: 3005; /* بالاتر از محتوای مودال قرار می‌گیرد */
+}
+
+.coin-target-pulse {
+    animation: targetPulse 0.3s ease-out;
+}
+
+@keyframes targetPulse {
+    0% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.15); border-color: #FFF; box-shadow: 0 0 20px gold; }
+    100% { transform: translateX(-50%) scale(1); border-color: #FFD700; }
+}
+.ui-icon-inline {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+@media (max-width: 550px) {
+    #board.no-limits {
+        width: min(95vw, calc(100dvh - 290px));
+    }
+    #board.strict-mode-active.no-limits {
+        width: min(90vw, calc(100dvh - 290px));
+    }
+    #board.no-limits ~ .tools-area {
+        margin-top: auto;   
+        margin-bottom: auto; 
+        padding-bottom: 15px; 
+    }
+}
+
+    
+/* استایل طلایی و رایگان شدن دکمه جابجایی (Swap) در حالت قفل ترتیب کلمه آخر */
+#swap-btn.free-gold-swap {
+    filter: sepia(1) saturate(4) hue-rotate(8deg) brightness(1.18) drop-shadow(0px 6px 4px rgba(0, 0, 0, 0.55)) drop-shadow(0px 0px 12px rgba(255, 215, 0, 0.9)) !important;
+    animation: goldSwapPulse 1.5s infinite ease-in-out;
+}
+#swap-btn.free-gold-swap:active {
+    transform: scale(0.9) !important;
+    animation: none;
+}
+@keyframes goldSwapPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+.helper-price-tag.free-gold-tag {
+    background: linear-gradient(145deg, #ffe066, #ffb300) !important;
+    color: #3e1f00 !important;
+    border: 1px solid #fff3b0 !important;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+    font-weight: 900 !important;
+}
+
+            /* Preserve original visual order of top-bar, helpers, and modal-next-btn in all languages */
+        .top-bar,
+        .helpers,
+        #modal-next-btn {
+            direction: rtl;
+        }
+        /* Targeted LTR adjustments (only where reading direction truly needs it) */
+        html[dir="ltr"] .top-bar-moves {
+            display: inline-flex;
+            direction: ltr;
+            flex-direction: row-reverse;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        html[dir="ltr"] #moves-count {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        html[dir="ltr"] .tile {
+            font-family: 'Vazirmatn', 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="level-title" class="hidden-element"></div>
+        <div class="notch-space"></div>
+        <div class="top-bar">
+            <!-- قرار دادن دکمه در یک نگهدارنده -->
+            <div class="icon-btn-wrapper">
+                <button id="reset-btn" class="icon-btn" title="شروع مجدد" data-i18n-title="game.resetTitle"></button>
+            </div>
+            
+            <div id="top-bar-stats" class="top-bar-stats">
+                <div class="top-bar-moves"><span id="moves-count" style="padding-left: 5px;">0</span><span style="color: rgb(217 182 0);" data-i18n="game.movesLabel">حرکت:</span></div>
+                <div class="top-bar-time"><span id="time-elapsed">0:00</span></div>
+            </div>
+            
+            <!-- قرار دادن دکمه در یک نگهدارنده -->
+            <div class="icon-btn-wrapper">
+            <button id="exit-btn" class="icon-btn btn-exit" title="خروج" data-i18n-title="game.exitTitle"></button>
+            </div>
+        </div>
+
+<div id="limits-container" class="wood-panel limits-board">
+    <div id="timer-display" style="display:none;" class="limit-box time-limit">
+        <img src="assets/icons/hourglass.webp" class="ui-icon-inline" alt="زمان"> 
+        <span id="time-remaining" class="carved-text"></span>
+    </div>
+    <div id="move-limit-display" style="display:none;" class="limit-box move-limit">
+        <img src="assets/icons/flag.webp" class="ui-icon-inline" alt="حرکت"> 
+        <span id="moves-remaining" class="carved-text"></span>
+    </div>
+</div>
+
+<div id="mission-container" class="wood-panel mission-board">
+    <div id="mission-targets" class="mission-items"></div>
+</div>
+
+        <!-- جدول بازی -->
+        <div class="board-wrapper">
+            <div id="board"></div>
+
+<div class="tools-area" style="position: relative;">
+    
+    <div class="floating-wallet">
+        <span id="coin-display">0</span>
+        <img src="assets/icons/coin.webp" class="ui-icon-inline" alt="سکه">
+    </div>
+
+    <div id="holding-area-container" style="visibility: hidden;">
+        <div id="holding-area"></div>
+    </div>
+
+    <div class="helpers">
+<div class="befor-icon">
+            <button id="reveal-btn" class="helper-btn" title="راهنمای کلمه" data-i18n-title="game.revealTitle"></button>
+            <div class="helper-price-tag">40 <img src="assets/icons/coin.webp" class="ui-icon-inline" alt="سکه"></div>
+        </div>
+
+        <div class="befor-icon">
+            <button id="extract-btn" class="helper-btn" title="استخراج" data-i18n-title="game.extractTitle"></button>
+            <div class="helper-price-tag">100 <img src="assets/icons/coin.webp" class="ui-icon-inline" alt="سکه"></div>
+        </div>
+        
+        <div class="befor-icon">
+            <button id="swap-btn" class="helper-btn" title="جابجایی" data-i18n-title="game.swapTitle"></button>
+            <div class="helper-price-tag">50 <img src="assets/icons/coin.webp" class="ui-icon-inline" alt="سکه"></div>
+        </div>
+    </div>
+</div>
+
+        </div>
+
+        <!-- ابزارهای کمکی و راهنما پایین صفحه -->
+
+
+    </div>
+
+    <!-- Toast Message -->
+    <div id="toast-container">
+        <div id="message"></div>
+    </div>
+
+    <!-- دکمه قدیمی مرحله بعد مخفی شده تا game.js هنگام فراخوانی کلاس ارور ندهد -->
+    <button id="next-level-btn" class="hidden-element"></button>
+
+    <div id="win-coin-header" style="display: none; position: fixed; top: 25px; left: 50%; transform: translateX(-50%); z-index: 3000; background: rgba(30, 15, 0, 0.85); padding: 8px 25px; border-radius: 30px; border: 2px solid #FFD700; align-items: center; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.7), inset 0 0 10px rgba(255, 215, 0, 0.2);">
+        <span id="win-coin-display" style="font-size: 1.6rem; font-weight: bold; color: white;">0</span>
+        <img src="assets/icons/coin.webp" style="width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9));" alt="سکه">
+    </div>    <!-- Modal: پیروزی -->
+    <div id="win-modal" class="modal-overlay">
+        <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;"></canvas>
+
+        <div class="modal-content" style="z-index: 2;">
+            <div class="modal-title" style="color: #6F3514;">
+                <!-- استفاده از آیکن جام سفارشی -->
+                <img src="assets/jam.webp" alt="جام" data-i18n-alt="game.trophyAlt" style="width: 38px; height: 39px; vertical-align: middle; margin-left: 2px;">
+                <span data-i18n="game.victory">پیروزی!</span>
+            </div>
+            <div class="modal-stats">
+                <div class="stat-box">
+                    <span class="stat-label" data-i18n="game.movesStat">حرکت</span>
+                    <span id="modal-win-moves" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label" data-i18n="game.timeStat">زمان</span>
+                    <span id="modal-win-time" class="stat-value">0:00</span>
+                </div>
+            </div>
+            <div id="adly-win-slot" style="width: 100%; margin: 8px auto 6px auto;"></div>
+            <div class="modal-actions">
+                <button id="modal-claim-btn" class="modal-btn btn-next" style="color: #FFD700; text-shadow: 1px 1px 3px rgba(0,0,0,0.9);">
+                    <img src="assets/icons/coin.webp" class="ui-icon-inline" alt="سکه"> 20+
+                </button>
+                <button id="modal-next-btn" class="modal-btn btn-next" style="display: none;">
+                    <img src="assets/icons/next.webp" class="ui-icon-inline" alt="بعدی" data-i18n-alt="common.next" style="filter: grayscale(142%) sepia(137%) saturate(472%) hue-rotate(-22deg) brightness(287%);"> <span data-i18n="game.nextLevel">مرحله بعد</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal: باخت -->
+    <div id="lose-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title lose-title">
+                <img src="assets/icons/cross.webp" class="ui-icon-inline" alt="پایان" style="width: 25px;height: 25px;"> <span data-i18n="game.gameOver">پایان بازی</span>
+            </div>
+            
+            <div class="modal-stats lose-stats-box">
+                <img src="assets/icons/cross.webp" style="width: 50px; height: 50px; object-fit: contain;" alt="اخطار">
+                <p id="lose-reason-text" class="lose-text" data-i18n="game.loseDefault">متاسفانه محدودیت شما به پایان رسید.</p>
+            </div>
+
+            <div id="adly-lose-slot" style="width: 100%; margin: 8px auto 6px auto;"></div>
+            <div class="modal-actions">
+                <button id="modal-map-btn" class="modal-btn btn-map" data-i18n="game.mapShortBtn">نقشه</button>
+                <button id="modal-retry-btn" class="modal-btn btn-retry">
+                    <img src="assets/icons/retry.webp" class="ui-icon-inline" alt="تلاش" style="width: 25px;height: 25px;"> <span data-i18n="game.retry">تلاش مجدد</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- مودال درخواست نصب بازی از مایکت -->
+    <div id="install-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content install-modal-size">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title">نصب از مایکت</h2>
+                <div id="close-install-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+            <div class="shop-modal-body install-body">
+                <div class="myket-hero-badge">
+                    <img src="assets/icons/myket.webp" alt="مایکت">
+                </div>
+                <p class="install-desc">برای دریافت سکه و امکانات کامل،<br>بازی را از مایکت نصب کنید</p>
+                <div class="stores-container">
+                    <a href="https://myket.ir/app/com.shmousavi.holvajeh" target="_blank" class="store-link myket-cta-btn">
+                        <img src="assets/icons/myket.webp" alt="مایکت" class="myket-btn-icon">
+                        <span>دریافت و نصب از مایکت</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="shop-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title" data-i18n="shop.title">خرید سکه</h2>
+                <div id="close-shop-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+
+            <div class="shop-modal-body shop-body">
+                <div class="shop-list">
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-1.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack800Title">۸۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack800Desc">کیسه کوچک</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_800" data-i18n="shop.pack800Price">۳۵,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-2.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack2200Title">۲۲۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack2200Desc">کیسه متوسط</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_2200" data-i18n="shop.pack2200Price">۷۹,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-3.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack4500Title">۴۵۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack4500Desc">صندوقچه</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_4500" data-i18n="shop.pack4500Price">۱۵۹,۰۰۰</button>
+                    </div>
+                    <div class="shop-item-wood">
+                        <div class="shop-item-icon-wrapper"><img src="assets/coins-4.webp" alt="سکه" onerror="this.style.display='none'"></div>
+                        <div class="shop-item-info">
+                            <span class="shop-item-title" data-i18n="shop.pack10000Title">۱۰۰۰۰ سکه</span>
+                            <span class="shop-item-desc" data-i18n="shop.pack10000Desc">گنجینه سلطنتی</span>
+                        </div>
+                        <button class="shop-buy-btn" data-sku="coin_10000" data-i18n="shop.pack10000Price">۳۱۹,۰۰۰</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/crypto-js.min.js"></script>
+    <script src="security.js"></script>
+    <script src="i18n.js"></script>
+    <script src="locales/fa.js"></script>
+    <script src="locales/campaigns-fa.js"></script>
+    <script src="locales/en.js"></script>
+    <script src="locales/campaigns-en.js"></script>
+    <script src="locales/init.js"></script>
+    <script src="storage.js"></script>  
+    <script src="audio.js"></script>
+    <script src="shop.js"></script>
+    <script src="campaigns.js"></script>
+    
+    <script src="ad-manager.js"></script>
+    
+    <script src="record-game.js"></script>
+    <script src="security-source.js"></script>
+
+</body>
+</html>

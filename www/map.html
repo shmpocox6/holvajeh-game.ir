@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#CC9B62">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n="map.pageTitle">نقشه بازی</title>
+    <script src="transitions.js"></script>
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="rating.css">
+    <style>
+        :root {
+            --wood-dark: #3e2723;
+            --wood-light: #5d4037;
+            --text-color: #fff;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none !important;
+            outline: none !important;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('assets/fonts/Vazirmatn-Medium.ttf') format('truetype');
+        }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: url('assets/container-bg.webp') center/cover no-repeat;
+            background-color: #2c1e16; /* رنگ جایگزین تا زمان لود عکس */
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; /* جلوگیری از اسکرول کل صفحه */
+        }
+        html {
+            background-color: #CC9B62 !important;
+        }
+        .notch-space {
+            width: 100%;
+            height: 40px;
+            background-color: #000000;
+            flex-shrink: 0;
+        }
+        @media (min-width: 551px) {
+            .notch-space {
+                display: none; 
+            }}
+        .header {
+            direction: rtl;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            background: url('assets/top-bar.webp');
+            background-repeat: repeat-x; 
+            background-size: auto 100%; 
+            padding: 10px 10px 15px 10px;
+            border: none;
+            box-shadow: none;
+            min-height: 70px;
+            flex-shrink: 0;
+        }
+
+        .header h2 {
+            position: absolute;
+            top: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+            background: #3d2100 url('assets/title.webp') center/100% 100% no-repeat;
+            color: #b79b78;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+            min-width: 131px;
+            text-align: center;
+            padding: 11px 25px 17px 25px;
+
+        }
+
+        .coins {
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 5px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--wood-light);
+            min-width: 45px;
+        }
+
+
+        /* --- استایل‌های دکمه خروج مشابه بازی --- */
+        .icon-btn-wrapper {
+            background-color: #1f0c00;
+            width: 45px;
+            height: 45px;
+            border-radius: 21px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            cursor: pointer;
+            background-color: transparent;
+            border: none;
+            transition: transform 0.2s;
+            width: 100%;
+            height: 100%;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        #back-btn {
+            background-image: url('assets/back.webp');
+            border: 2px solid #1f0c00;
+            border-radius: 50px;
+            border: none;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .icon-btn:active { transform: scale(0.88); }
+        
+        .map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px; /* فاصله بین بوردهای ۳در۳ و ۴در۴ و ... */
+            overflow-y: auto; /* اسکرول فقط در ناحیه نقشه */
+            overflow-x: hidden; /* این خط را اضافه کنید */
+            flex-grow: 1;
+        }
+
+        .map-board {
+            background: url('assets/board-bg.webp') center/cover;
+            border-radius: 6px;
+
+            display: grid;
+
+            aspect-ratio: 1 / 1;
+
+            width: min(100%, calc(100vh - 360px));
+            max-width: 700px;
+
+            max-height: 100%;
+
+            padding: 10px;
+            margin-top: 10px;
+            direction: ltr;
+        }
+        /* ساختار ستون‌ها برای هر بورد */
+        .board-3x3 { grid-template-columns: repeat(3, 1fr); }
+        .board-4x4 { grid-template-columns: repeat(4, 1fr); max-width: 500px; }
+        .board-5x5 { grid-template-columns: repeat(5, 1fr); max-width: 600px; }
+        .board-6x6 { grid-template-columns: repeat(6, 1fr); max-width: 700px; }
+        /* تعیین دقیق ردیف‌ها برای بورد 6x6 */
+        .board-6x6 { 
+            grid-template-columns: repeat(6, 1fr); 
+            grid-template-rows: repeat(6, 1fr); /* این خط حتما باید اضافه شود */
+            max-width: 700px; 
+        }
+
+        /* ========================================= */
+        /* استایل مخصوص مرحله آخر (گره غول‌پیکر) */
+        /* ========================================= */
+        .level-node.boss-node {
+            grid-column: 1 / -1; /* تمام ۶ ستون را اشغال می‌کند */
+            grid-row: 2 / -1;    /* از ردیف دوم تا آخرین ردیف را اشغال می‌کند */
+            aspect-ratio: unset !important; /* لغو حالت مربعی اجباری */
+            height: 100%;
+            width: 100%;
+            box-shadow: inset 0 0px 20px 20px rgb(255 193 0 / 60%);
+            
+            /* تغییر اصلی اینجاست: عکس متناسب با ابعاد کادر بدون بریده شدن کشیده می‌شود */
+            background-size: 100% 100% !important; 
+        }
+
+        .level-node.boss-node span {
+            font-size: 25cqi !important; /* فونت بزرگ‌تر متناسب با کادر بزرگ */
+        }
+
+        .level-node.boss-node .node-lock {
+            width: 30%; /* قفل روی مرحله غول‌پیکر کوچکتر باشد تا کل کادر را نپوشاند */
+            height: 30%;
+        }
+        .level-node {
+            position: relative; 
+            width: 100%; /* برای پر کردن عرض ستون خودش */
+            aspect-ratio: 1; /* این دستور باعث می‌شود همیشه دقیقاً مربع بماند */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem; /* فونت کمی بزرگتر برای اعداد */
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+            position: relative;
+            aspect-ratio: 1 / 1;
+            container-type: inline-size;
+        }
+
+        .level-node:active:not(.locked) {
+            transform: scale(0.92);
+        }
+
+        /* .level-node:hover:not(.locked) {
+            z-index: 5;
+            transform: scale(1.08) translateY(-5px);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 0 8px 12px rgba(0,0,0,0.5);
+        } */
+
+        .locked {
+            /* background-image: none; */
+            /* background-color: #4a4a4a; */
+            /* color: #888; */
+            cursor: not-allowed;
+            border-color: #222;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+            /* filter: grayscale(100%); */
+            background-image: url("assets/tile-bg.webp");
+            color: rgb(62, 39, 35);
+        }
+        .level-node span {
+            font-size: 40cqi; /* این عدد بر اساس عرض خود تایل محاسبه خواهد شد */
+        }
+
+
+        .stars-container {
+            position: absolute;
+            bottom: 1rem; /* فاصله از پایین کادر */
+            left: 0;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+            font-size: 1rem;
+            color: #FFD700;
+            text-shadow: 0px 1px 3px rgba(0,0,0,0.9), 0px 0px 6px rgba(255, 215, 0, 0.6); /* افکت درخشش */
+            pointer-events: none; /* جلوگیری از تداخل کلیک */
+        }
+
+        /* اسکرول‌بار سفارشی چوبی */
+        ::-webkit-scrollbar {
+            width: 10px;
+            background-color: rgb(57, 31, 0);
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2); 
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background:rgb(95, 63, 0);
+            border-radius: 2px;
+            border: 1px solid var(--wood-dark);
+        }
+
+        @media (min-width: 768px) {
+            .header h2 {
+                font-size: 1.8rem; 
+            }
+            .coins {
+                font-size: 1.4rem;
+                padding: 8px 20px;
+            }
+            #back-btn {
+                padding: 10px 20px;
+                font-size: 1.5rem;
+            }
+            /* .map-board {
+                padding: 20px;
+                gap: 6px;
+            } */
+            .level-node {
+                font-size: 2.2rem;
+            }
+            .stars-container {
+                font-size: 0.9rem;
+            }
+            .header-coin {
+                width: 32px;
+                height: 32px;
+            }
+            .board-locked-cover .big-lock {
+                width: 80px;
+            }
+            .flying-coin {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+/* استایل حرفه‌ای‌تر برای گره‌های قفل شده */
+    .locked {
+        cursor: not-allowed;
+        border-color: #2c2c2c;
+        background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+        box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+        color: #666;
+        position: relative;
+        overflow: hidden;
+    }
+/* افکت شیشه‌ای مات روی گره قفل شده */
+.locked::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+.locked span {
+    z-index: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    opacity: 0.8;
+}
+/* ========================================= */
+/* استایل در/روکش قفل برای کل بورد (بدون باگ) */
+/* ========================================= */
+.board-locked-cover {
+    position: absolute;
+    top: 0; 
+    right: 0; /* در سایت‌های راست‌چین حتما به جای left و right با هم، از این ترکیب استفاده کنید */
+    width: 100%;
+    height: 100%;
+    background: rgba(20, 20, 20, 0.918);
+    /* backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px); */
+    border-radius: 6px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #333;
+    
+    /* بهینه‌سازی برای جلوگیری از پرش و لگ در مرورگر */
+    transform: translateZ(0); 
+    will-change: opacity, background-color;
+    box-sizing: border-box;
+}
+.header-coin {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); /* سایه دادن به خود عکس webp */
+}
+
+/* استایل عکس قفل کوچک روی مراحل */
+.node-lock {
+    width: 45%; /* اندازه قفل نسبت به کادر مرحله */
+    height: 45%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    z-index: 1;
+}
+.board-locked-cover .big-lock {
+    width: 60px; /* جایگزین font-size شد */
+    height: auto;
+    filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.4));
+    margin-bottom: 10px;
+}
+
+.board-locked-cover .lock-text {
+    color: #aaa;
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* --- کلاس فعال‌کننده انیمیشن کاور --- */
+.board-locked-cover.unlocking {
+    animation: boardUnlockFade 1s ease-in-out forwards !important;
+    pointer-events: none;
+}
+
+/* --- انیمیشن نرم، سبک و بدون پرش --- */
+@keyframes boardUnlockFade {
+    0% { 
+        opacity: 1; 
+        background: rgba(20, 20, 20, 0.85);
+    }
+    40% { 
+        /* تغییر رنگ ملایم به سبز برای القای حس آنلاک شدن */
+        opacity: 1; 
+        background: rgba(20, 100, 30, 0.85); 
+    }
+    100% { 
+        /* محو شدن نرم بدون هیچگونه تغییر سایز (Scale) که باعث پرش می‌شد */
+        opacity: 0; 
+        visibility: hidden;
+    }
+}
+
+/* انیمیشن بهینه‌شده و حرفه‌ای باز شدن قفل */
+/* انیمیشن روان، یکپارچه و بدون مکث باز شدن قفل */
+@keyframes unlockPop {
+    0% { 
+        transform: scale(1); 
+        filter: grayscale(100%); 
+        opacity: 0.8; 
+    }
+    50% { 
+        /* نقطه اوج انیمیشن */
+        transform: scale(1.15); 
+        filter: grayscale(0%); 
+        box-shadow: 0 0 25px rgba(255, 215, 0, 1); 
+    }
+    100% { 
+        /* بازگشت نرم به حالت عادی */
+        transform: scale(1); 
+        filter: grayscale(0%); 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
+    }
+}
+
+.level-node.unlocking {
+    /* زمان کمی کوتاه‌تر (0.7s) و استفاده از ease-in-out برای رفت و برگشت کاملاً نرم */
+    animation: unlockPop 0.7s ease-in-out forwards;
+    pointer-events: none;
+    will-change: transform, filter, box-shadow;
+}
+
+
+
+
+
+
+
+/* انیمیشن برای پالس زدن ردیف‌های سبز شده (سناریو 2 و 3) */
+@keyframes rowPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.level-node.row-completed-pulse {
+    animation: rowPulse 0.8s ease-in-out;
+}
+
+.board-locked-cover.unlocking {
+    animation: slideDoorLeftThenFade 1.2s ease-in-out forwards !important;
+    pointer-events: none;
+}
+
+@keyframes slideDoorLeftThenFade {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    70% {
+        transform: translateX(-105%);
+        opacity: 1; /* تا اینجا فقط حرکت کشویی انجام شده و هنوز کاملا نمایان است */
+    }
+    100% {
+        transform: translateX(-105%);
+        opacity: 0; /* در انتهای حرکت، محو می‌شود */
+    }
+}
+
+
+/* انیمیشن باز شدن قفل خود مرحله */
+.level-node.unlocking {
+    animation: unlockPop 1.2s ease-in-out forwards;
+    pointer-events: none;
+}
+/* ========================================= */
+/* انیمیشن‌های سیستم اقتصاد بازی (پرواز سکه‌ها) */
+/* ========================================= */
+
+/* استایل سکه‌ای که قرار است پرواز کند */
+/* استایل سکه‌ای که قرار است پرواز کند */
+.flying-coin {
+    position: fixed;
+    width: 28px; /* سایز عکس سکه پرنده */
+    height: 28px;
+    object-fit: contain;
+    filter: drop-shadow(0px 3px 6px rgba(0,0,0,0.8));
+    z-index: 9999;
+    pointer-events: none;
+}
+/* افکت ضربان برای کادر سکه‌ها زمانی که سکه به آن برخورد می‌کند */
+.coin-target-pulse {
+    animation: targetPulse 0.3s ease-out;
+}
+
+@keyframes targetPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1);}
+}
+    
+
+/* =========================================
+   Unlock Free Game Modal Styles (Final Version with Big Icon)
+   ========================================= */
+#free-game-unlock-modal.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.85); z-index: 99999;
+    justify-content: center; align-items: center;
+    opacity: 0; transition: opacity 0.3s ease;
+}
+#free-game-unlock-modal.modal-overlay.show { display: flex; opacity: 1; }
+
+.glow-bg {
+    position: absolute; top: 50%; left: 50%; width: 200vw; height: 200vw;
+    background: radial-gradient(circle, rgba(255,215,0,0.18) 0%, rgba(0,0,0,0) 60%);
+    transform: translate(-50%, -50%); z-index: -1;
+    animation: rotateGlow 12s linear infinite; pointer-events: none;
+}
+@keyframes rotateGlow { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.unlock-modal-content {
+    position: relative; width: 350px; max-width: 90vw; aspect-ratio: 546 / 791;
+    background: url('assets/unlocke-modal.webp') center/cover no-repeat; border-radius: 20px;
+    transform: scale(0.5); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex; flex-direction: column;
+}
+#free-game-unlock-modal.modal-overlay.show .unlock-modal-content { transform: scale(1); }
+
+.unlock-modal-header {
+    height: 8.5%; width: 100%; position: relative;
+    display: flex; justify-content: center; align-items: center;
+}
+.unlock-modal-title {
+    position: absolute; left: 50%; transform: translateX(-50%); margin: 0;
+    color: #b79b78; font-size: 1.2rem; font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9); min-width: 131px; text-align: center;
+    padding: 20px 25px 13px 25px;
+}
+
+.modal-close-btn {
+    background-color: #461b00; padding: 2px; border-radius: 50px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7), 0 5px 15px rgba(0, 0, 0, 0.5);
+    width: 38px; aspect-ratio: 1 / 1;
+    position: absolute; top: 8px; right: 11px; cursor: pointer; z-index: 10;
+}
+.modal-close-content { position: relative; width: 100%; height: 100%; transition: transform 0.1s ease-out; }
+.modal-close-content:active { transform: scale(0.95); }
+.modal-close-content img { width: 100%; height: 100%; display: block; border-radius: 50px; }
+
+/* --- بدنه مودال (چینش بهینه‌شده) --- */
+.unlock-modal-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 65px 20px 45px 20px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* --- آیکون قفل بزرگ --- */
+.unlock-icon-container {
+    width: 75px; height: 75px;
+    animation: modalBigIconPop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    transform: scale(0);
+    margin-bottom: 12px;
+}
+@keyframes modalBigIconPop {
+    0% { transform: scale(0) translateY(20px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.unlock-icon-img {
+    width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+}
+
+/* --- باکس متن --- */
+.unlock-text-box {
+    background: rgba(30, 15, 5, 0.6); border: 1px solid #4a2a18;
+    border-radius: 12px; padding: 12px 10px; text-align: center;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.8); width: 100%; box-sizing: border-box;
+}
+.unlock-desc {
+    color: #fff; font-size: 1.1rem; line-height: 1.6;
+    margin: 0; text-shadow: 1px 1px 3px #000;
+}
+.highlight-gold { color: #ffd700; font-weight: bold; }
+
+/* --- Showcase (با فواصل ثابت و دقیق) --- */
+.unlock-grid-showcase {
+    position: relative;
+    width: 190px;
+    aspect-ratio: 358 / 91;
+    margin-top: 45px;
+    margin-bottom: 20px;
+    animation: floatIcon 2.5s ease-in-out infinite;
+}
+@keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.unlock-grid-showcase > img.showcase-bg { width: 100%; height: 100%; display: block; }
+.showcase-content {
+    position: absolute; top: 0; right:12px; width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center; gap: 8px;
+}
+.showcase-content img {
+    width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+.showcase-content span {
+    font-size: 1.5rem; font-weight: bold; color: rgb(110, 60, 0); margin-top: 4px;
+}
+
+/* دکمه اصلی */
+.unlock-btn-wrapper {
+    background-color: #461b00; padding: 2px; border-radius: 50px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7), 0 5px 15px rgba(0, 0, 0, 0.5);
+    width: 220px; aspect-ratio: 358 / 91; cursor: pointer;
+}
+.unlock-btn-content { position: relative; width: 100%;transition: transform 0.1s ease-out; }
+.unlock-btn-content:active { transform: scale(0.95); }
+.unlock-btn-content img { width: 100%; height: 100%; display: block; }
+.unlock-btn-text {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 1.15rem; font-weight: bold; color: rgb(110, 60, 0); white-space: nowrap; pointer-events: none;
+}
+    
+/* App-Exclusive Board Cover & Install Modal */
+.app-exclusive-cover {
+    background: linear-gradient(135deg, rgba(30, 20, 10, 0.95), rgba(10, 5, 0, 0.98)) !important;
+    overflow: hidden;
+}
+.app-exclusive-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 12;
+}
+.app-exclusive-content .big-lock {
+    width: 50px !important;
+    margin-bottom: 0 !important;
+    animation: bounceSoft 2.5s infinite ease-in-out;
+}
+.exclusive-text {
+    color: #ffda75;
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px #000;
+}
+.mini-store-icons {
+    display: flex;
+    gap: 12px;
+    margin: 4px 0;
+}
+.mini-store-icons img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #b79b78;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+    </style>
+    <link rel="stylesheet" href="shop.css">
+    <script>if (!window.Eitaa && window.parent && window.parent.Eitaa) { window.Eitaa = window.parent.Eitaa; }</script>
+</head>
+<body>
+    <div class="notch-space"></div>
+    <div class="header">
+        <div class="coins">
+            <span id="coin-display">0</span> <img src="assets/icons/coin.webp" alt="coin" class="header-coin">
+        </div>
+        <h2 data-i18n="map.headerTitle">نقشه مراحل</h2>
+        <!-- قرار دادن دکمه در یک نگهدارنده مشابه بازی -->
+        <div class="icon-btn-wrapper">
+            <button class="icon-btn" id="back-btn" title="بازگشت" data-i18n-title="common.back"></button>
+        </div>
+    </div>
+
+    <div class="map-container" id="map-container">
+        <!-- گره‌های مراحل به صورت داینامیک اضافه می‌شوند -->
+    </div>
+<div id="free-game-unlock-modal" class="modal-overlay">
+        <div class="glow-bg"></div>
+        <div class="unlock-modal-content">
+            <div class="unlock-modal-header">
+                <h2 class="unlock-modal-title" data-i18n="map.newAchievement">دستاورد جدید</h2>
+                <div id="close-unlock-modal" class="modal-close-btn" aria-label="بستن" data-i18n-aria="common.close">
+                    <div class="modal-close-content">
+                        <img src="assets/close.webp" alt="بستن" data-i18n-alt="common.close">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="unlock-modal-body">
+                <div class="unlock-icon-container">
+                    <img src="assets/icons/unlock.webp" alt="قفل باز شد" data-i18n-alt="map.unlockedAlt" class="unlock-icon-img">
+                </div>
+
+                <div class="unlock-text-box">
+                    <p class="unlock-desc" data-i18n-html="map.unlockDescHtml">یک چالش جدید در <span class="highlight-gold">بازی آزاد</span> باز شد!</p>
+                </div>
+
+                <div class="unlock-grid-showcase">
+                    <img src="assets/level-btn.webp" alt="Grid Showcase" class="showcase-bg">
+                    <div class="showcase-content">
+                        <span id="unlocked-grid-size">3×3</span>
+                        <img src="assets/icons/unlock.webp" alt="قفل باز شد">
+                    </div>
+                </div>
+
+                <div class="unlock-actions">
+                    <div class="unlock-btn-wrapper" id="btn-go-free-game">
+                        <div class="unlock-btn-content">
+                            <img src="assets/btn.webp" alt="بریم بازی آزاد">
+                            <span class="unlock-btn-text" data-i18n="map.goToFreePlay">  بریم بازی آزاد!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="assets/js/crypto-js.min.js"></script>
+    <script src="security.js"></script>
+    <script src="i18n.js"></script>
+    <script src="locales/fa.js"></script>
+    <script src="locales/campaigns-fa.js"></script>
+    <script src="locales/en.js"></script>
+    <script src="locales/campaigns-en.js"></script>
+    <script src="locales/init.js"></script>
+    <script src="audio.js"></script>
+    <script src="storage.js"></script>    
+    <script src="campaigns.js"></script>  
+    <script src="map.js"></script>      
+    <script src="rating.js"></script>
+    <script src="security-source.js"></script>  
+    <!-- مودال درخواست نصب بازی از مایکت -->
+    <div id="install-modal" class="shop-modal-overlay">
+        <div class="shop-modal-content install-modal-size">
+            <div class="shop-modal-header">
+                <h2 class="shop-modal-title">نصب از مایکت</h2>
+                <div id="close-install-modal" class="shop-close-btn" aria-label="بستن">
+                    <img src="assets/close.webp" alt="بستن">
+                </div>
+            </div>
+            <div class="shop-modal-body install-body">
+                <div class="myket-hero-badge">
+                    <img src="assets/icons/myket.webp" alt="مایکت">
+                </div>
+                <p class="install-desc">برای دسترسی به مراحل بعدی، ادامه نقشه و امکانات کامل، بازی را از مایکت نصب کنید</p>
+                <div class="stores-container">
+                    <a href="https://myket.ir/app/com.shmousavi.holvajeh" target="_blank" class="store-link myket-cta-btn">
+                        <img src="assets/icons/myket.webp" alt="مایکت" class="myket-btn-icon">
+                        <span>دریافت و نصب از مایکت</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+</body>
+</html>
